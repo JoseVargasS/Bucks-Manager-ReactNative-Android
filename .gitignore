@@ -61,3 +61,6 @@ coverage/
 # Play Store promo artwork (regenerable via template.html + shoot.mjs; screenshots contain personal data)
 store-listing/
 .codebase-memory/
+# handoff compartido (vive en la rama handoff; se baja con npm run handoff:sync)
+HANDOFF.md
+docs/handoff/

@@ -5,11 +5,26 @@
 Antes de comenzar cualquier tarea, el agente DEBE:
 
 1. **Leer este archivo completo** antes de ejecutar cualquier comando o modificar archivos.
-2. **Cargar los skills relevantes** según la tarea (git-commit, design-taste-frontend, impeccable, etc.)
-3. **Leer CONTEXT.md** antes de cambiar startup, sync, navegación o modales.
-4. **Leer los tests existentes** antes de modificar lógica.
-5. **Ejecutar `npm run ci`** antes de commitear.
-6. **Seguir las reglas de commits** al pie de la letra (abajo).
+2. **Sincronizar y leer `HANDOFF.md` completo** (`npm run handoff:sync` materializa la rama `handoff` en el working tree) antes de tocar código: estado entre máquinas y agentes (cambios recientes, decisiones vigentes, pendientes, sesiones en vuelo, notas y contexto, trampas). Si el código contradice al handoff, gana el código y se anota para la próxima actualización.
+3. **Cargar los skills relevantes** según la tarea (git-commit, design-taste-frontend, impeccable, etc.)
+4. **Leer CONTEXT.md** antes de cambiar startup, sync, navegación o modales.
+5. **Leer los tests existentes** antes de modificar lógica.
+6. **Ejecutar `npm run ci`** antes de commitear.
+7. **Cargar las skills `git-commit` y `commit-policy` antes de cualquier commit** y seguir las reglas de commits al pie de la letra (abajo). Sin pedido explícito del usuario no hay commit ni push.
+
+---
+
+## Handoff compartido (`HANDOFF.md`)
+
+`HANDOFF.md` y `docs/handoff/` viven en la rama `handoff` (un único commit que se reescribe en cada guardado) y están gitignored en `main`. `npm run handoff:sync` los baja al working tree; `npm run handoff:save -- "<mensaje>"` guarda los cambios en esa rama (amend del commit único + `--force-with-lease`). Se leen antes de trabajar (ver arriba) y se actualizan solo con estas frases del usuario, que cuentan como permiso explícito únicamente para lo que autorizan:
+
+- `actualiza el compartido` → actualizar `HANDOFF.md`/`docs/handoff/` y guardar con `npm run handoff:save -- "chore(handoff): sync desde <máquina> YYYY-MM-DD"`.
+- `guarda esto en el compartido` → guardar una decisión corta en "Decisiones vigentes", una tarea en "Pendientes" o un resultado largo en `docs/handoff/notes/` enlazado en "Notas y contexto"; `npm run handoff:save -- "chore(handoff): nota <slug>"`.
+- `guarda esta sesión para continuarla` → subir el trabajo a medias a una rama `wip/<slug>` con commit y push normales (si no hay código a medias, se omite la rama), escribir el brief en `docs/handoff/sessions/`, enlazarlo en "En vuelo" y guardar el handoff con `npm run handoff:save -- "chore(handoff): guarda sesión <slug>"`.
+- `continúa lo del compartido` → `npm run handoff:sync`, leer "En vuelo", pararse en la rama `wip/<slug>` (o en `main` si el brief dice `sin rama`) y seguir el brief (si hay varias, preguntar cuál).
+- `cierra lo del compartido` → validar, mergear la rama a `main` (si hay rama), borrar rama y brief, anotar el cierre en "Cambios recientes" y guardar el handoff con `npm run handoff:save -- "chore(handoff): cierre <slug>"`.
+
+Los archivos del handoff nunca se commitean en `main` (están gitignored); `handoff:save` solo reescribe la rama `handoff` y aborta si el remoto cambió (hay que correr `handoff:sync` e integrar). Los pasos exactos están en la sección Protocolo al final de `HANDOFF.md`. Sin una de estas frases, el agente no cambia de rama, no mergea y no actualiza el handoff. El agente también debe reconocer variaciones naturales con la misma intención (ej. "guarda esta sesión para seguirla en la laptop") y preguntar si la intención es ambigua. En las entradas del handoff, la máquina se identifica con el hostname real del equipo (`hostname` / `$env:COMPUTERNAME`), nunca con un alias inventado. Nunca escribir secretos, tokens, spreadsheet IDs, `.env` ni datos de usuario en el handoff.
 
 ---
 
@@ -185,7 +200,7 @@ Read `CONTEXT.md` before changing startup, sync, transaction ordering, navigatio
 
 ## Git Commits
 
-Uses `git-commit` and `commit-policy` skill (merged from awesome-copilot/skills/git-commit + project conventions). See `~/.opencode/skills/git-commit/SKILL.md` and `~/.opencode/skills/commit-policy/SKILL.md`.
+Antes de crear o reescribir commits, cargar y seguir las skills `git-commit` y `commit-policy` (viven solo en local: `~/.commandcode/skills/git-commit/SKILL.md` y `~/.commandcode/skills/commit-policy/SKILL.md`, o `~/.agents/skills/`). Leer el diff real antes de escribir el mensaje.
 
 Key project rules:
 
@@ -195,12 +210,20 @@ Key project rules:
 - Prefer multiple focused commits unless told "no los separes"
 - Verify `git status` + `git diff` before writing message
 - Never commit secrets or build artifacts
+- Las skills son locales del usuario (`~/.commandcode/skills/`, `~/.agents/skills/`): nunca se commitean al repo
 
 ## Hard Rule
 
 **Do not commit, push, or create pull requests unless the user explicitly tells you to.**
 
 The user will say one of: "commit", "comitea", "commitea", "haz commit", "push", "pr", or "crea el PR". Until you hear that, assume the work is in progress. No commits. No pushes. No PRs.
+
+- Aprobar la implementación ("dale", "claro", "hazlo", "créalo", "implementa") NO autoriza commit ni push.
+- Autorizar un commit NO autoriza push: el push necesita su propio pedido explícito ("push", "pushea", "súbelo").
+- Antes de commitear, cargar las skills `git-commit` y `commit-policy` y seguir sus reglas.
+- No crear commits extra de arreglo, revert o sync no pedidos para compensar commits anteriores; avisar al usuario y esperar instrucciones.
+- Nunca commitear skills ni archivos de agente locales (`.commandcode/`, `.agents/`, skills del usuario): las skills solo viven en local.
+- Las frases de handoff (`actualiza el compartido`, `guarda esto en el compartido`, `guarda esta sesión para continuarla`, `continúa lo del compartido`, `cierra lo del compartido`) y sus variaciones naturales con la misma intención son permiso explícito solo para las acciones listadas en la sección Handoff compartido (rama `handoff` y ramas `wip/<slug>` correspondientes; nunca `main` para archivos del handoff, skills ni código no relacionado).
 
 ## What this means
 

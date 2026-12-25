@@ -248,6 +248,10 @@ scripts/check-format.mjs        Dependency-free source whitespace check
 pnpm-workspace.yaml             pnpm hoisted linker config for Expo
 CONTEXT.md                      Runtime map and performance invariants
 AGENTS.md                       Agent instructions and project rules
+HANDOFF.md                      Local-only, fetched from the `handoff` branch (npm run handoff:sync)
+CLAUDE.md / GEMINI.md           One-line pointers to AGENTS.md and HANDOFF.md
+docs/handoff/                   Local-only handoff docs: session briefs, notes, setup checklist, archive
+scripts/handoff-*.mjs           handoff:sync / handoff:save / handoff:status helpers
 .codebase-memory/               Optional shared knowledge-graph artifact
 .codegraph/                     Local codegraph index (regenerable)
 ```
